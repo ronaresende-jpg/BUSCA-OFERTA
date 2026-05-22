@@ -1,11 +1,10 @@
-<!DOCTYPE html>
+<<!DOCTYPE html>
 <html lang="pt-BR">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>BuscaOfertas | O Comparador Minimalista</title>
+    <title>BuscaOfertas | Achadinhos Imperdíveis</title>
     <style>
-        /* Estilo Limpo e Focado na Experiência do Usuário */
         body {
             font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
             background-color: #f9f9f9;
@@ -18,14 +17,14 @@
         }
         .header-container {
             text-align: center;
-            margin-top: 80px;
+            margin-top: 60px;
             margin-bottom: 40px;
             width: 100%;
             max-width: 600px;
         }
         h1 {
             font-size: 42px;
-            color: #0d6efd;
+            color: #ff4757;
             margin-bottom: 10px;
             font-weight: 800;
             letter-spacing: -1px;
@@ -35,7 +34,6 @@
             color: #6c757d;
             margin-top: 0;
         }
-        /* Barra de pesquisa estilo Google */
         .search-box {
             display: flex;
             width: 90%;
@@ -66,7 +64,6 @@
             font-size: 18px;
             padding: 0 8px;
         }
-        /* Grid de Resultados Minimalista */
         .results-container {
             width: 90%;
             max-width: 900px;
@@ -106,16 +103,33 @@
             height: 42px;
             overflow: hidden;
         }
+        .price-box {
+            margin-bottom: 15px;
+        }
+        .old-price {
+            font-size: 13px;
+            color: #888;
+            text-decoration: line-through;
+        }
         .product-price {
             font-size: 20px;
-            color: #198754;
+            color: #ff4757;
             font-weight: 700;
-            margin-bottom: 15px;
+        }
+        .coupon-badge {
+            display: inline-block;
+            background: #2ed573;
+            color: white;
+            font-size: 11px;
+            padding: 2px 6px;
+            border-radius: 4px;
+            font-weight: bold;
+            margin-top: 4px;
         }
         .buy-button {
             display: block;
             text-align: center;
-            background-color: #0d6efd;
+            background-color: #ff4757;
             color: white;
             text-decoration: none;
             padding: 10px;
@@ -125,7 +139,7 @@
             transition: background 0.2s;
         }
         .buy-button:hover {
-            background-color: #0b5ed7;
+            background-color: #ff2e44;
         }
         .loading {
             text-align: center;
@@ -133,7 +147,6 @@
             font-size: 16px;
             color: #6c757d;
         }
-        /* Estilo do Bloco de Publicidade */
         .adsense-container {
             text-align: center;
             margin: 40px 0;
@@ -166,11 +179,11 @@
 
     <div class="header-container">
         <h1>BuscaOfertas 🔍</h1>
-        <p class="subtitulo">As melhores ofertas da internet, sem enrolação e sem anúncios poluídos.</p>
+        <p class="subtitulo">Encontre os links dos achadinhos dos vídeos sem enrolação!</p>
     </div>
 
     <div class="search-box">
-        <input type="text" id="inputPesquisa" class="search-input" placeholder="Digite a marca e o modelo (Ex: ventilador, fone, relogio)..." onkeypress="verificarEnter(event)">
+        <input type="text" id="inputPesquisa" class="search-input" placeholder="Digite o que deseja procurar (Ex: moletom, jeans, fralda)..." onkeypress="verificarEnter(event)">
         <button class="search-button" onclick="buscarProdutos()">🔍</button>
     </div>
 
@@ -182,66 +195,97 @@
             [Espaço do Banner do Google - 728x90]
         </div>
     </div>
+
     <script>
-        // Função para acionar a busca com a tecla Enter
+        // SEU BANCO DE DADOS LOCAL ATUALIZADO COM OS SEUS PRODUTOS
+        const MEUS_ACHADINHOS = [
+            {
+                id: 1,
+                titulo: "Casaco de Moletom Blusa de Frio Streetwear",
+                precoNormal: "R$ 56,42",
+                precoCupom: "R$ 54,72",
+                temCupom: true,
+                imagem: "https://images.unsplash.com/photo-1556821840-3a63f95609a7?w=500&auto=format&fit=crop&q=60", 
+                linkAfiliado: "https://shopee.com.br" // DEPOIS VOCÊ COLOCA SEU LINK DE AFILIADO AQUI
+            },
+            {
+                id: 2,
+                titulo: "Kit 3 Calças Jeans Masculina/Feminina Premium",
+                precoNormal: "R$ 139,56",
+                precoCupom: "",
+                temCupom: false,
+                imagem: "https://images.unsplash.com/photo-1542272604-787c3835535d?w=500&auto=format&fit=crop&q=60",
+                linkAfiliado: "https://shopee.com.br"
+            },
+            {
+                id: 3,
+                titulo: "Fraldas Turma da Mônica Kit Descartável com 4 Pacotes",
+                precoNormal: "R$ 78,00",
+                precoCupom: "",
+                temCupom: false,
+                imagem: "https://images.unsplash.com/photo-1544816155-12df9643f363?w=500&auto=format&fit=crop&q=60",
+                linkAfiliado: "https://shopee.com.br"
+            }
+        ];
+
         function verificarEnter(event) {
             if (event.key === "Enter") {
                 buscarProdutos();
             }
         }
 
-        // Script de Busca na API
-        async function buscarProdutos() {
-            const termoBusca = document.getElementById('inputPesquisa').value.trim();
+        function buscarProdutos() {
+            const termoBusca = document.getElementById('inputPesquisa').value.trim().toLowerCase();
             const container = document.getElementById('containerResultados');
             
             if (termoBusca === "") {
-                alert("Por favor, digite o modelo do produto que deseja procurar.");
+                alert("Por favor, digite o que deseja procurar.");
                 return;
             }
 
-            container.innerHTML = `<div class="loading">Buscando as melhores ofertas válidas para "${termoBusca}"...</div>`;
+            container.innerHTML = "";
 
-            try {
-                // API pública de teste
-                const resposta = await fetch('https://fakestoreapi.com/products');
-                const produtos = await resposta.json();
+            const produtosFiltrados = MEUS_ACHADINHOS.filter(prod => 
+                prod.titulo.toLowerCase().includes(termoBusca)
+            );
 
-                container.innerHTML = "";
+            if (produtosFiltrados.length === 0) {
+                container.innerHTML = `<div class="loading">Nenhum achadinho encontrado para "${termoBusca}". Tente buscar por "moletom", "jeans" ou "fralda".</div>`;
+                return;
+            }
 
-                const produtosFiltrados = produtos.filter(prod => 
-                    prod.title.toLowerCase().includes(termoBusca.toLowerCase()) || 
-                    prod.category.toLowerCase().includes(termoBusca.toLowerCase())
-                );
-
-                if (produtosFiltrados.length === 0) {
-                    container.innerHTML = `<div class="loading">Nenhuma oferta encontrada para "${termoBusca}". Tente palavras como "shirt", "jewelery" ou "electronics".</div>`;
-                    return;
+            produtosFiltrados.forEach(produto => {
+                let blocoPreco = '';
+                
+                if (produto.temCupom) {
+                    blocoPreco = `
+                        <div class="old-price">${produto.precoNormal}</div>
+                        <div class="product-price">${produto.precoCupom}</div>
+                        <div class="coupon-badge">COM CUPOM</div>
+                    `;
+                } else {
+                    blocoPreco = `
+                        <div class="product-price">${produto.precoNormal}</div>
+                    `;
                 }
 
-                produtosFiltrados.forEach(produto => {
-                    const precoEmReais = (produto.price * 5.5).toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
-
-                    const cartaoHTML = `
-                        <div class="product-card">
-                            <img src="${produto.image}" alt="${produto.title}" class="product-image">
-                            <div>
-                                <h3 class="product-title">${produto.title}</h3>
-                                <div class="product-price">${precoEmReais}</div>
+                const cartaoHTML = `
+                    <div class="product-card">
+                        <img src="${produto.imagem}" alt="${produto.titulo}" class="product-image">
+                        <div>
+                            <h3 class="product-title">${produto.titulo}</h3>
+                            <div class="price-box">
+                                ${blocoPreco}
                             </div>
-                            <a href="${produto.id}" target="_blank" class="buy-button">Ir para a Loja ➔</a>
                         </div>
-                    `;
-                    
-                    const div = document.createElement('div');
-                    div.innerHTML = cartaoHTML;
-                    container.appendChild(div);
-                });
-
-            } catch (erro) {
-                console.error("Erro ao buscar dados da API:", erro);
-                container.innerHTML = `<div class="loading" style="color: red;">Ocorreu um erro ao conectar com o servidor. Tente novamente.</div>`;
-            }
+                        <a href="${produto.linkAfiliado}" target="_blank" class="buy-button">Garantir Achadinho ➔</a>
+                    </div>
+                `;
+                
+                const div = document.createElement('div');
+                div.innerHTML = cartaoHTML;
+                container.appendChild(div);
+            });
         }
     </script>
 </body>
